@@ -21,18 +21,32 @@ function sendRollToServer() {
 }
 
 // 4. Слухаємо подію 'newRoll' від сервера
-// Сервер буде розсилати цю подію всім гравцям, коли хтось кидає кубик
+// Слухаємо подію 'newRoll' від сервера
 socket.on('newRoll', (data) => {
-  // data містить { playerId: '...', result: 5 }
+    // data містить { playerId: '...', result: 5 }
 
-  // Створюємо новий елемент списку
-  const listItem = document.createElement('li');
+    // Визначаємо, чий це кидок
+    const isMyRoll = data.playerId === socket.id;
+    
+    // Беремо лише перші 4 символи ID для простоти відображення
+    const displayId = data.playerId.substring(0, 4);
 
-  // Для простоти поки використовуємо ID сокета як ім'я гравця
-  listItem.textContent = `Гравець (${data.playerId.substring(0, 4)}): ${data.result}`;
-
-  // Додаємо його на початок списку (найновіший результат зверху)
-  resultsList.prepend(listItem);
+    // Створюємо новий елемент списку
+    const listItem = document.createElement('li');
+    
+    // Додаємо клас, щоб виділити власний кидок (це необов'язково, але покращує UX)
+    if (isMyRoll) {
+        listItem.classList.add('my-roll'); 
+    }
+    
+    // Форматуємо текст з ID користувача та результатом
+    // Додамо позначку "Ви" для власного кидка
+    const playerLabel = isMyRoll ? `Ви (${displayId})` : `Гравець (${displayId})`;
+    
+    listItem.textContent = `${playerLabel} кинув: ${data.result} 🎲`; 
+    
+    // Додаємо його на початок списку (найновіший результат зверху)
+    resultsList.prepend(listItem);
 });
 
 
